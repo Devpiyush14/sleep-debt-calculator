@@ -265,23 +265,6 @@
 </head>
 <body>
 
-<div class="meme-wrap">
-  <div class="meme-card">
-    <div class="meme-label">😂 har raat ka same script</div>
-    <div class="meme-panel expect">
-      <span class="meme-panel-tag">Expectation</span>
-      <span class="meme-emoji">😌🛏️✨</span>
-      <p class="meme-caption">10:00 PM: "Aaj jaldi so jaunga, promise"</p>
-    </div>
-    <div class="meme-panel reality">
-      <span class="meme-panel-tag">Reality</span>
-      <span class="meme-emoji">🧟📱💀</span>
-      <p class="meme-caption">3:47 AM: "Bas ek aur reel dekh ke sota hoon"</p>
-    </div>
-    <div class="meme-watermark">📌 sab_ki_yehi_kahani</div>
-  </div>
-</div>
-
 <div class="app">
 
   <!-- Screen 1: Landing -->
@@ -337,6 +320,7 @@
 
   <!-- Screen 5: result -->
   <div class="screen" id="screen-5">
+    <div class="meme-wrap" id="memeWrap"></div>
     <div class="result-card" id="resultCard">
       <div class="tag" id="cardTag">YOUR NEENDH UDHAAR</div>
       <div class="badge" id="badgeText">—</div>
@@ -387,6 +371,65 @@
   var APP_URL = "https://devpiyush14.github.io/sleep-debt-calculator/";
   var lastAbsDebt = 0, lastNights = 0, lastPercentile = 0, lastIsSurplus = false;
 
+  var MEME_DECKS = {
+    surplus: [
+      { label:"😇 flex season", p1Tag:"Everyone else", p1Emoji:"🧟😵‍💫", p1Caption:"3 AM: 47th reel, aankh laal",
+        p2Tag:"You", p2Emoji:"😌🛏️✨", p2Caption:"10 PM lights off, 6 AM fresh like ad shoot" },
+      { label:"😇 sharma ji ka beta", p1Tag:"Mohalle wale", p1Emoji:"😵‍💫📱", p1Caption:"Neend ka udhaar chuka rahe hain",
+        p2Tag:"Aap", p2Emoji:"😎🛌", p2Caption:"Bank mein neend ki FD hai" }
+    ],
+    groggy: [
+      { label:"🥱 border-border wala case", p1Tag:"Plan", p1Emoji:"😌🛏️", p1Caption:"10 baje so jaunga, kasam se",
+        p2Tag:"Reality", p2Emoji:"🥱📱", p2Caption:"11:30 pe laptop band, thoda udhaar ho gaya" },
+      { label:"🥱 chalta hai yaar", p1Tag:"Alarm", p1Emoji:"⏰😤", p1Caption:"6:00 AM uthna hai, promise kiya tha",
+        p2Tag:"Snooze", p2Emoji:"🥱👆", p2Caption:"'5 more minutes' — 4 baar bola" }
+    ],
+    warrior: [
+      { label:"☕ office ka MVP", p1Tag:"Boss", p1Emoji:"🧐💻", p1Caption:"Aaj thoda tired lag rahe ho",
+        p2Tag:"Aap", p2Emoji:"☕😵‍💫", p2Caption:"3 cutting chai peeke zinda hoon boss" },
+      { label:"☕ chai > neend", p1Tag:"Doctor", p1Emoji:"🩺😐", p1Caption:"8 ghante sona zaroori hai",
+        p2Tag:"Aap", p2Emoji:"☕🫡", p2Caption:"Chai peeta hoon, sab theek ho jayega" }
+    ],
+    zombie: [
+      { label:"🧟 walking dead, desi version", p1Tag:"9 AM meeting", p1Emoji:"📢🧑‍💼", p1Caption:"'Koi updates?'",
+        p2Tag:"Aap", p2Emoji:"🧟💀", p2Caption:"Haan bas... neend... update karta hoon" },
+      { label:"🧟 IPL ka side effect", p1Tag:"Last ball", p1Emoji:"🏏🔥", p1Caption:"CHHAKKA! raat ke 2 baje",
+        p2Tag:"Aaj subah", p2Emoji:"🧟😵", p2Caption:"Body: present. Dimaag: still watching replay" }
+    ],
+    redeye: [
+      { label:"🔴 aankhon mein red alert", p1Tag:"Mirror", p1Emoji:"🪞😳", p1Caption:"Bhai tu theek hai?",
+        p2Tag:"Aap", p2Emoji:"🔴👁️", p2Caption:"Bas thoda... bahut... neend ka loan hai" },
+      { label:"🔴 traffic signal jaisi aankhen", p1Tag:"Colleague", p1Emoji:"👀😬", p1Caption:"Tune raat ko kya kiya?",
+        p2Tag:"Aap", p2Emoji:"🔴🧟", p2Caption:"Zindagi... ek reel dekhne mein nikal gayi" }
+    ],
+    ceo: [
+      { label:"💀 udhaar ka baap", p1Tag:"Bank manager", p1Emoji:"🏦😰", p1Caption:"Aapka loan kab clear hoga?",
+        p2Tag:"Neend", p2Emoji:"💀👑", p2Caption:"Isse zyada udhaar toh EMI walo ka bhi nahi hai" },
+      { label:"💀 records toot gaye", p1Tag:"Virat Kohli", p1Emoji:"🏏😮", p1Caption:"Itna bada record?!",
+        p2Tag:"Aapka sleep debt", p2Emoji:"💀📉", p2Caption:"Records banaye hain jo koi todna nahi chahega" }
+    ]
+  };
+
+  function renderMeme(tier){
+    var deck = MEME_DECKS[tier] || MEME_DECKS.groggy;
+    var meme = deck[Math.floor(Math.random() * deck.length)];
+    document.getElementById('memeWrap').innerHTML =
+      '<div class="meme-card">' +
+        '<div class="meme-label">' + meme.label + '</div>' +
+        '<div class="meme-panel expect">' +
+          '<span class="meme-panel-tag">' + meme.p1Tag + '</span>' +
+          '<span class="meme-emoji">' + meme.p1Emoji + '</span>' +
+          '<p class="meme-caption">' + meme.p1Caption + '</p>' +
+        '</div>' +
+        '<div class="meme-panel reality">' +
+          '<span class="meme-panel-tag">' + meme.p2Tag + '</span>' +
+          '<span class="meme-emoji">' + meme.p2Emoji + '</span>' +
+          '<p class="meme-caption">' + meme.p2Caption + '</p>' +
+        '</div>' +
+        '<div class="meme-watermark">📌 sab_ki_yehi_kahani</div>' +
+      '</div>';
+  }
+
   var roasts = {
     reels:    "‘Ek aur reel’ — the lie you tell yourself every single night.",
     cricket:  "Worth it for that last-ball six. Probably.",
@@ -403,20 +446,22 @@
     var perNightDelta = BASELINE - avgHours;
     var debtHours = Math.round(perNightDelta * days * 10) / 10;
 
-    var badgeText, cardTag;
+    var badgeText, cardTag, tier;
     if (debtHours <= 0) {
       cardTag = "YOUR NEENDH SURPLUS";
       badgeText = "Well-Rested Legend 😇";
+      tier = "surplus";
       document.getElementById('debtUnit').textContent = 'hours of surplus sleep';
     } else {
       cardTag = "YOUR NEENDH UDHAAR";
       document.getElementById('debtUnit').textContent = 'hours owed to your body';
-      if (debtHours <= 10) badgeText = "Slightly Groggy 🥱";
-      else if (debtHours <= 25) badgeText = "Chai-Powered Warrior ☕";
-      else if (debtHours <= 50) badgeText = "Certified Chai-Powered Zombie 🧟";
-      else if (debtHours <= 100) badgeText = "Walking Red-Eye Alert 🔴👁️";
-      else badgeText = "Sleep Debt Ka CEO 💀👑";
+      if (debtHours <= 10) { badgeText = "Slightly Groggy 🥱"; tier = "groggy"; }
+      else if (debtHours <= 25) { badgeText = "Chai-Powered Warrior ☕"; tier = "warrior"; }
+      else if (debtHours <= 50) { badgeText = "Certified Chai-Powered Zombie 🧟"; tier = "zombie"; }
+      else if (debtHours <= 100) { badgeText = "Walking Red-Eye Alert 🔴👁️"; tier = "redeye"; }
+      else { badgeText = "Sleep Debt Ka CEO 💀👑"; tier = "ceo"; }
     }
+    renderMeme(tier);
 
     var absDebt = Math.abs(debtHours);
     var nights = Math.round((absDebt / BASELINE) * 10) / 10;
