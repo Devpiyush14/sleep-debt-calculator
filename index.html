@@ -22,6 +22,7 @@
     background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
     min-height:100vh;
     display:flex;
+    flex-direction:column;
     align-items:center;
     justify-content:center;
     padding:20px;
@@ -198,9 +199,89 @@
     margin-bottom:16px;
     font-weight:600;
   }
+
+  /* Meme card */
+  .meme-wrap{width:100%;max-width:420px;margin:0 auto 16px;}
+  .meme-card{
+    background:#fff;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 12px 30px rgba(0,0,0,0.3);
+  }
+  .meme-label{
+    text-align:center;
+    font-size:.68rem;
+    letter-spacing:1.5px;
+    font-weight:800;
+    padding:7px 0;
+    color:#fff;
+    text-transform:uppercase;
+    background:#ff6b6b;
+  }
+  .meme-panel{
+    position:relative;
+    padding:20px 16px 22px;
+    text-align:center;
+  }
+  .meme-panel.expect{background:linear-gradient(160deg,#a1c4fd,#c2e9fb);}
+  .meme-panel.reality{background:linear-gradient(160deg,#3a1c71,#161029);}
+  .meme-panel-tag{
+    display:inline-block;
+    font-size:.65rem;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:3px 10px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.35);
+    color:#1a1a2e;
+    margin-bottom:8px;
+  }
+  .meme-panel.reality .meme-panel-tag{background:rgba(255,255,255,0.15);color:#fff;}
+  .meme-emoji{font-size:2.4rem;display:block;margin-bottom:6px;}
+  .meme-caption{
+    font-family:'Arial Black', Arial, Helvetica, sans-serif;
+    font-weight:900;
+    text-transform:uppercase;
+    font-size:1.02rem;
+    line-height:1.3;
+    color:#fff;
+    text-shadow:
+      -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000,
+      -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000,
+      0 0 6px rgba(0,0,0,0.25);
+    margin:0;
+  }
+  .meme-watermark{
+    text-align:right;
+    font-size:.68rem;
+    color:var(--muted);
+    padding:6px 14px;
+    background:#f6f6fa;
+  }
+
+  .btn.share{background:#25D366;box-shadow:0 8px 20px rgba(37,211,102,0.4);}
 </style>
 </head>
 <body>
+
+<div class="meme-wrap">
+  <div class="meme-card">
+    <div class="meme-label">😂 har raat ka same script</div>
+    <div class="meme-panel expect">
+      <span class="meme-panel-tag">Expectation</span>
+      <span class="meme-emoji">😌🛏️✨</span>
+      <p class="meme-caption">10:00 PM: "Aaj jaldi so jaunga, promise"</p>
+    </div>
+    <div class="meme-panel reality">
+      <span class="meme-panel-tag">Reality</span>
+      <span class="meme-emoji">🧟📱💀</span>
+      <p class="meme-caption">3:47 AM: "Bas ek aur reel dekh ke sota hoon"</p>
+    </div>
+    <div class="meme-watermark">📌 sab_ki_yehi_kahani</div>
+  </div>
+</div>
+
 <div class="app">
 
   <!-- Screen 1: Landing -->
@@ -266,7 +347,8 @@
       <div class="percentile-text" id="percentileText"></div>
       <div class="roast" id="roastText"></div>
     </div>
-    <div class="share-hint">📸 Screenshot this card &amp; bhejo apne WhatsApp group mein</div>
+    <button class="btn share" id="shareBtn" onclick="shareResult()">📤 Share my Neendh Udhaar</button>
+    <div class="share-hint">📸 Or screenshot this card &amp; bhejo apne WhatsApp group mein</div>
     <button class="btn secondary" onclick="restart()">Calculate again</button>
     <div class="brand">Neendh Udhaar · a vibe-coded micro-app</div>
   </div>
@@ -301,6 +383,9 @@
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
     document.getElementById('screen-' + n).classList.add('active');
   }
+
+  var APP_URL = "https://devpiyush14.github.io/sleep-debt-calculator/";
+  var lastAbsDebt = 0, lastNights = 0, lastPercentile = 0, lastIsSurplus = false;
 
   var roasts = {
     reels:    "‘Ek aur reel’ — the lie you tell yourself every single night.",
@@ -337,6 +422,11 @@
     var nights = Math.round((absDebt / BASELINE) * 10) / 10;
     var percentile = Math.min(99, Math.round(100 * (1 - Math.exp(-absDebt / 40))));
 
+    lastAbsDebt = absDebt;
+    lastNights = nights;
+    lastPercentile = percentile;
+    lastIsSurplus = debtHours <= 0;
+
     document.getElementById('cardTag').textContent = cardTag;
     document.getElementById('badgeText').textContent = badgeText;
     document.getElementById('debtNumber').textContent = absDebt;
@@ -352,6 +442,27 @@
     document.getElementById('roastText').textContent = roasts[selectedReason] || "";
 
     goTo(5);
+  }
+
+  function buildShareMessage(){
+    if (lastIsSurplus) {
+      return "😇 My Neendh Surplus: +" + lastAbsDebt + " hrs banked (~" + lastNights + " extra nights)! Sleeping better than " + lastPercentile + "% of India. Check your Neendh Udhaar:";
+    }
+    return "😱 My Neendh Udhaar: " + lastAbsDebt + " hours owed (~" + lastNights + " nights lost)! More sleep-deprived than " + lastPercentile + "% of India 💀 Check yours:";
+  }
+
+  function shareResult(){
+    var message = buildShareMessage();
+    if (navigator.share) {
+      navigator.share({
+        title: "Neendh Udhaar — Sleep Debt Calculator",
+        text: message,
+        url: APP_URL
+      }).catch(function(){});
+    } else {
+      var fullText = message + " " + APP_URL;
+      window.open("https://wa.me/?text=" + encodeURIComponent(fullText), "_blank");
+    }
   }
 
   function restart(){
